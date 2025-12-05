@@ -17,6 +17,7 @@ export async function GET(req: Request){
             where: semester
             ? {student : {semester}}
             :{},
+            
             include:{
                 
                

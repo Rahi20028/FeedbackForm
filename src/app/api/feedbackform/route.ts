@@ -3,51 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 
-export async function GET(){
-    try {
-        const cookieStore = cookies()
-        const studentId =  (await cookieStore).get("id")?.value
 
-        if(!studentId){
-            return NextResponse.json(
-                {error:"student id is missing"},
-                {status: 400}
-            )
-        }
-        const student = await prisma.user.findUnique({
-            where:{id:Number(studentId)}
-        })
-
-        const sameSemester = await prisma.feedbackForm.findMany({
-            where:{semester:Number(student?.semester)},
-            select:{
-                id:true,
-                title:true
-            }
-        })
-
-
-        // const forms = await prisma.feedbackForm.findMany({
-        //     select:{
-        //         id:true,
-        //         title: true,
-        //         description:true,
-        //         semester:true,
-        //         questions: true,
-        //     },
-        //     orderBy:{id: "desc"}
-        // })
-        return NextResponse.json(sameSemester)
-    } catch (error) {
-        console.error("get feedbackform error", error);
-        return NextResponse.json(
-            {error: "failed to load feedbackform"},
-            {status: 500}
-
-        )
-        
-    }
-}
 
 
 export async function POST(req: Request){
@@ -93,3 +49,21 @@ export async function POST(req: Request){
         
     }
 }
+
+export async function GET(){
+
+try {
+    const forms = await prisma.feedbackForm.findMany({
+        orderBy:{title:"desc"}
+    })
+    return NextResponse.json(forms)
+} catch (error) {
+    console.log("error:", error);
+    return NextResponse.json(
+        {message: "server error"},
+        {status: 500}
+    )
+    
+}
+}
+

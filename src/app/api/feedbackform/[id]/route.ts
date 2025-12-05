@@ -1,35 +1,31 @@
 import prisma from "@/lib/db"
 import { NextResponse } from "next/server"
 
-type Params = {params:{id:string}}
-
-export async function GET(req:Request, {params}: Params){
-    try {
-        const resolvedParams = await params;
-        const id = Number(resolvedParams.id)
-        if(Number.isNaN(id)){
-            return NextResponse.json({error:"invalid id"}, {status:400})
+export async function PUT(req: Request, {params}: {params:{id:string}}){
+    const body = await req.json()
+    const paramss = await params
+    console.log("body data b", body);
+    console.log(params,"params");
+    
+    
+    const updated = await prisma.feedbackForm.update({
+        where: {id: Number(paramss.id)},
+        data:{
+            title: body.title,
+            description: body.description,
+            semester: body.semester == "" ? null : Number(body.semester),
+            questions: body.questions,
         }
-        const form = await prisma.feedbackForm.findUnique({
-            where: {id},
-            select:{
-                id:true,
-                title:true,
-                description:true,
-                questions:true
+    })
+    return NextResponse.json(updated)
+}
 
-            }
-        })
 
-        if(!form){
-            return NextResponse.json({error:"form not found"}, {status:404})
-        }
-        return NextResponse.json(form)
-    } catch (error) {
-        console.error("GET /api/feedbackform/[id] error", error);
-         return NextResponse.json(
-      { error: "Failed to load feedback form" },
-      { status: 500 }
-    );
+export async function DELETE(_: Request, {params}: {params: {id: string}}){
+    const paramss = await params
+    await prisma.feedbackForm.delete(
+        {where:{id:Number(paramss.id)}
     }
+    )
+    return NextResponse.json({ok: true})
 }

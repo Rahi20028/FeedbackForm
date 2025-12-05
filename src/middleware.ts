@@ -12,26 +12,27 @@ export function middleware(req:NextRequest){
     
     const userId = req.cookies.get("id")?.value
     const role = req.cookies.get("role")?.value
+    const rolee  = role?.toLowerCase()
 
-    if(!userId || !role){
-        return NextResponse.redirect(new URL("/login", req.url))
+    // if(!userId || !role){
+    //     return NextResponse.redirect(new URL("/login", req.url))
     
-    }
+    // }
 
     if(pathname.startsWith("/teacher") && role !== "TEACHER"){
-        return NextResponse.redirect(new URL("/login",req.url) )
+        return NextResponse.redirect(new URL(`/${rolee}`,req.url) )
     }
 
      if(pathname.startsWith("/student") && role !== "STUDENT"){
-        return NextResponse.redirect(new URL("/login",req.url) )
+        return NextResponse.redirect(new URL(`/${rolee}`,req.url) )
     }
 
      if(pathname.startsWith("/principal") && role !== "PRINCIPAL"){
-        return NextResponse.redirect(new URL("/login",req.url) )
+        return NextResponse.redirect(new URL(`/${rolee}`,req.url) )
     }
 
      if(pathname.startsWith("/dashboard") && role !== "ADMIN"){
-        return NextResponse.redirect(new URL("/login",req.url) )
+        return NextResponse.redirect(new URL(`/${rolee}`,req.url) )
     }
 
     return NextResponse.next()

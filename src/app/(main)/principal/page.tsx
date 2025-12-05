@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const page =  () => {
   const [semester, setSemester] = useState<number | null>(null)
@@ -10,19 +10,31 @@ const page =  () => {
  const [selectedQue, setSelectedQue] = useState<number |null>(null)
   const [answers, setAnswers]= useState<any[]>([])
 // list of forms
-  const handleSemesterClick = async (sem: number) => {
-    setSemester(sem)
+ const handleSemesterClick = (sem: number) => {
+  setSemester(sem);
+  setSelectedFormId(null);
+  setQuestions([]);
+  setSelectedQue(null);
+  setAnswers([]);
+
+  
+};
+
+useEffect(() => {
+  if (semester === null) {
+    setForms([]);
+    return;
   }
 
-useEffect(()=>{
-  const fetchforms = async()=>{
-  const res = await fetch(`/api/principal/formname?semester=${semester}`)
-  const data = await res.json()
-  setForms(data)
-  }
-  fetchforms()
-  
-},[semester])
+  const fetchForms = async () => {
+    const res = await fetch(`/api/principal/formname?semester=${semester}`);
+    const data = await res.json();
+    setForms(data);
+  };
+
+  fetchForms();
+}, [semester]);
+
   //  list of questions
 const handleFormClick = async (formId: number)=>{
   setSelectedQue(null)
@@ -43,15 +55,15 @@ useEffect(()=>{
 const handleQuestionClick = async(index:number)=>{
  setSelectedQue(index)
 } 
-useEffect(()=>{
-const answers = async()=>{
-  if(!selectedFormId) return
-const res = await fetch(`/api/principal/answers?formId=${selectedFormId}`);
-  const data = await res.json()
-  setAnswers(data)
-}
-answers()
-},[selectedFormId])
+useEffect(() => {
+  const fetchAnswers = async () => {
+    if (!selectedFormId || selectedQue === null) return;
+    const res = await fetch(`/api/principal/answers?formId=${selectedFormId}`);
+    const data = await res.json();
+    setAnswers(data);
+  };
+  fetchAnswers();
+}, [selectedFormId, selectedQue]);
 
  return (
   <div className="p-4 font-sans">
